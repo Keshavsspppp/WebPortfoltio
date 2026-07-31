@@ -1,26 +1,670 @@
 @import "tailwindcss";
+/* ScrollStack drives window scroll through Lenis, which needs its own reset */
+@import "lenis/dist/lenis.css";
+
+/* ============================================================
+   PALETTE  —  emitted as --color-* vars, which is exactly what
+   the Uiverse components (ow-press-btn / bc-switch) read.
+   ============================================================ */
+@theme {
+  --color-ink: #0e0e0c;
+  --color-paper: #f2eee5;
+  --color-bone: #fbf8f1;
+  --color-graphite: #4a4842;
+  --color-electric: #22d3ee;
+  --color-tangerine: #ff5a1f;
+  --color-sky-cobalt: #2e5dd6;
+  --color-sunset-vermillion: #e2522e;
+
+  --font-display: var(--font-pixelify), "Pixelify Sans", ui-monospace, monospace;
+  --font-hud: var(--font-vt323), "VT323", ui-monospace, monospace;
+  --font-mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
+  --font-sans: var(--font-grotesk), "Space Grotesk", ui-sans-serif, system-ui;
+}
+
+/* Semantic tokens — swapped by the day/night switch */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-edge: var(--edge);
+  /* The accent is electric cyan on ink and cobalt on paper — cyan only has
+     ~1.9:1 contrast against paper, so it can't survive light mode.
+     `accent` is the fill/text colour, `accent-fg` is what sits on top of it. */
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+}
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+
+  --bg: #0b0b09;
+  --surface: #15140f;
+  --surface-2: #1e1c16;
+  --fg: #fbf8f1;
+  --muted: #98948a;
+  --edge: #efece2;
+  --hard: #4a4842;
+  --grid: rgba(251, 248, 241, 0.055);
+  --accent: #22d3ee;
+  --accent-fg: #0e0e0c;
+  --accent-hover: #0fb6d1;
+
+  /* consumed by the Uiverse press button */
+  --color-sky-cobalt-pressed: #1f47b0;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #f2eee5;
+  --surface: #fbf8f1;
+  --surface-2: #e9e4d7;
+  --fg: #0e0e0c;
+  --muted: #57544c;
+  --edge: #0e0e0c;
+  --hard: #0e0e0c;
+  --grid: rgba(14, 14, 12, 0.07);
+  --accent: #2e5dd6;
+  --accent-fg: #fbf8f1;
+  --accent-hover: #1f47b0;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* no transition may run while the boot script is applying the stored theme */
+html.theme-booting *,
+html.theme-booting *::before,
+html.theme-booting *::after {
+  transition: none !important;
+}
+
+/* ============================================================
+   BASE  (kept in @layer base so utilities still win)
+   ============================================================ */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--edge);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+    transition: background-color 400ms ease, color 400ms ease;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-fg);
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--surface);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-graphite);
+    border: 2px solid var(--surface);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--accent);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ============================================================
+   UTILITIES — brutalist pixel primitives + 3D helpers
+   ============================================================ */
+@utility edge {
+  border: 2px solid var(--edge);
+}
+
+@utility hard-shadow {
+  box-shadow: 6px 6px 0 0 var(--hard);
+}
+
+@utility hard-shadow-sm {
+  box-shadow: 4px 4px 0 0 var(--hard);
+}
+
+@utility hard-shadow-accent {
+  box-shadow: 6px 6px 0 0 var(--accent);
+}
+
+@utility pixel-grid {
+  background-image: linear-gradient(to right, var(--grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+@utility scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.13) 0px,
+    rgba(0, 0, 0, 0.13) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+@utility preserve-3d {
+  transform-style: preserve-3d;
+}
+
+@utility hud {
+  font-family: var(--font-hud);
+  letter-spacing: 0.08em;
+}
+
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+/* ============================================================
+   UIVERSE — new-kangaroo-72 (uiverse-astronaut)  [verbatim]
+   ============================================================ */
+.ow-press-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 24px 16px 16px;
+  font-family: var(--font-display, "Pixelify Sans", ui-monospace, monospace);
+  font-weight: 700;
+  font-size: 20px;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  color: var(--color-bone, #fffaef);
+  background-color: var(--color-sky-cobalt, #2e5dd6);
+  border: 2px solid var(--color-ink, #161310);
+  border-radius: 0;
+  cursor: pointer;
+  box-shadow: 6px 6px 0 0 var(--color-ink, #161310);
+  transition:
+    transform 90ms ease,
+    box-shadow 90ms ease,
+    background-color 140ms ease;
+  user-select: none;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.ow-press-btn:hover {
+  background-color: var(--color-sky-cobalt-pressed, #1f47b0);
+}
+
+.ow-press-btn:active,
+.ow-press-btn[data-pressed="true"] {
+  transform: translate(6px, 6px);
+  box-shadow: 0 0 0 0 var(--color-ink, #161310);
+}
+
+.ow-press-btn:focus-visible {
+  outline: none;
+  box-shadow:
+    6px 6px 0 0 var(--color-ink, #161310),
+    0 0 0 3px var(--color-bone, #fffaef),
+    0 0 0 6px var(--color-sunset-vermillion, #e2522e);
+}
+
+.ow-press-btn__hud {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  font-family: var(--font-hud, "VT323", ui-monospace, monospace);
+  font-size: 22px;
+  font-weight: 400;
+  color: var(--color-ink, #161310);
+  background-color: var(--color-bone, #fffaef);
+  border: 2px solid var(--color-ink, #161310);
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.ow-press-btn__label {
+  display: inline-block;
+}
+
+.ow-press-btn__caret {
+  font-family: var(--font-hud, "VT323", ui-monospace, monospace);
+  font-size: 22px;
+  line-height: 1;
+  margin-left: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ow-press-btn:active,
+  .ow-press-btn[data-pressed="true"] {
+    transform: translate(2px, 2px);
+  }
+}
+
+/* --- local extensions: colour variants + a small size (not upstream) --- */
+.ow-press-btn--accent {
+  background-color: var(--accent);
+  color: var(--accent-fg);
+}
+.ow-press-btn--accent:hover {
+  background-color: var(--accent-hover);
+}
+.ow-press-btn--vermillion {
+  background-color: var(--color-sunset-vermillion);
+}
+.ow-press-btn--vermillion:hover {
+  background-color: #c9401f;
+}
+.ow-press-btn--ink {
+  background-color: var(--color-ink);
+  color: var(--color-bone);
+}
+.ow-press-btn--ink:hover {
+  background-color: #26241d;
+}
+.ow-press-btn--sm {
+  padding: 10px 16px 10px 10px;
+  font-size: 15px;
+  gap: 10px;
+  box-shadow: 4px 4px 0 0 var(--color-ink, #161310);
+}
+.ow-press-btn--sm:active,
+.ow-press-btn--sm[data-pressed="true"] {
+  transform: translate(4px, 4px);
+}
+.ow-press-btn--sm .ow-press-btn__hud {
+  width: 22px;
+  height: 22px;
+  font-size: 17px;
+}
+.ow-press-btn--sm .ow-press-btn__caret {
+  font-size: 17px;
+}
+
+/* ============================================================
+   UIVERSE — calm-chipmunk-70 (uiverse-astronaut)  [verbatim]
+   ============================================================ */
+.bc-switch {
+  --bc-s-ink: var(--color-ink, #0e0e0c);
+  --bc-s-paper: var(--color-paper, #f2eee5);
+  --bc-s-bone: var(--color-bone, #fbf8f1);
+  --bc-s-chartreuse: var(--color-electric, #22d3ee);
+  --bc-s-tangerine: var(--color-tangerine, #ff5a1f);
+  --bc-s-graphite: var(--color-graphite, #4a4842);
+
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  user-select: none;
+  font-family: var(--font-mono, "JetBrains Mono", ui-monospace, monospace);
+}
+
+.bc-switch__input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  margin: 0;
+}
+
+.bc-switch__track {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 78px;
+  height: 36px;
+  padding: 0 9px;
+  background: var(--bc-s-paper);
+  border: 1.5px solid var(--bc-s-ink);
+  border-radius: 999px;
+  transition: background 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.bc-switch__icon {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  color: var(--bc-s-ink);
+  transition:
+    color 200ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 200ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.bc-switch__icon svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.bc-switch__icon--moon {
+  opacity: 0.45;
+}
+
+.bc-switch__thumb {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 3px;
+  width: 28px;
+  height: 28px;
+  background: var(--bc-s-chartreuse);
+  border: 1.5px solid var(--bc-s-ink);
+  border-radius: 999px;
+  transform: translateY(-50%);
+  transition:
+    left 260ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    background 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.bc-switch__input:checked ~ .bc-switch__track {
+  background: var(--bc-s-ink);
+}
+
+.bc-switch__input:checked ~ .bc-switch__track .bc-switch__thumb {
+  left: 43px;
+  background: var(--bc-s-paper);
+}
+
+.bc-switch__input:checked ~ .bc-switch__track .bc-switch__icon--sun {
+  color: var(--bc-s-paper);
+  opacity: 0.45;
+}
+
+.bc-switch__input:checked ~ .bc-switch__track .bc-switch__icon--moon {
+  color: var(--bc-s-paper);
+  opacity: 1;
+}
+
+.bc-switch__input:focus-visible ~ .bc-switch__track {
+  outline: 2px solid var(--bc-s-tangerine);
+  outline-offset: 3px;
+}
+
+.bc-switch__legend {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-weight: 500;
+  font-size: 0.6875rem;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--bc-s-ink);
+}
+
+.bc-switch__legend-on,
+.bc-switch__legend-off {
+  transition:
+    color 180ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 180ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.bc-switch__legend-off {
+  color: var(--bc-s-graphite);
+  opacity: 0.55;
+}
+
+.bc-switch__legend-off::before {
+  content: "/";
+  margin-right: 6px;
+  opacity: 0.5;
+}
+
+.bc-switch__input:checked ~ .bc-switch__legend .bc-switch__legend-on {
+  color: var(--bc-s-graphite);
+  opacity: 0.55;
+}
+
+.bc-switch__input:checked ~ .bc-switch__legend .bc-switch__legend-off {
+  color: var(--bc-s-ink);
+  opacity: 1;
+}
+
+/* ============================================================
+   REACT BITS — scoped skin overrides
+   ============================================================ */
+
+/* StaggeredMenu: repaint the panel in the pixel palette, following the theme */
+.sm-scope .staggered-menu-panel {
+  background: var(--surface) !important;
+  border-left: 2px solid var(--edge);
+  backdrop-filter: none !important;
+  padding-top: 7.5em !important;
+}
+.sm-scope [data-position="left"] .staggered-menu-panel {
+  border-left: 0;
+  border-right: 2px solid var(--edge);
+}
+.sm-scope .sm-panel-title {
+  font-family: var(--font-mono);
+  letter-spacing: 0.24em;
+  font-size: 0.6875rem !important;
+  color: var(--muted) !important;
+}
+.sm-scope .sm-panel-item {
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 7vw, 4rem) !important;
+  letter-spacing: 0 !important;
+  color: var(--fg) !important;
+}
+.sm-scope .sm-panel-item:hover {
+  color: var(--accent) !important;
+}
+.sm-scope .sm-panel-list[data-numbering] .sm-panel-item::after {
+  font-family: var(--font-hud);
+  font-size: 20px;
+  color: var(--color-sunset-vermillion) !important;
+}
+.sm-scope .sm-socials-title {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem !important;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--muted) !important;
+}
+.sm-scope .sm-socials-link {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem !important;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg) !important;
+}
+.sm-scope .sm-socials-link:hover {
+  color: var(--color-sunset-vermillion) !important;
+}
+/* upstream inverts the logo on small screens to survive a white panel;
+   our panel already matches the theme, so leave the mark alone */
+.sm-scope .staggered-menu-wrapper[data-open] .sm-logo-img {
+  filter: none !important;
+}
+.sm-scope .sm-toggle {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  background: var(--surface);
+  border: 2px solid var(--edge);
+  padding: 0.7rem 0.9rem;
+  box-shadow: 4px 4px 0 0 var(--hard);
+}
+.sm-scope .staggered-menu-wrapper[data-open] .sm-toggle {
+  background: var(--accent);
+  border-color: var(--color-ink);
+  box-shadow: 4px 4px 0 0 var(--color-ink);
+  color: var(--accent-fg) !important;
+}
+.sm-scope .staggered-menu-header {
+  padding: 1.25em 1.25em !important;
+}
+@media (min-width: 768px) {
+  .sm-scope .staggered-menu-header {
+    padding: 1.6em 2em !important;
+  }
+}
+
+/* The switch is driven entirely by its own --bc-s-* vars, so theming is a
+   remap rather than an override — the component's CSS stays untouched. */
+.theme-dock .bc-switch {
+  --bc-s-chartreuse: var(--accent);
+}
+[data-theme="dark"] .theme-dock .bc-switch {
+  --bc-s-ink: var(--fg);
+  --bc-s-paper: var(--surface-2);
+  --bc-s-graphite: var(--muted);
+}
+
+/* the floating theme control drops its legend on phones */
+@media (max-width: 639px) {
+  .theme-dock .bc-switch__legend {
+    display: none;
+  }
+  .theme-dock .bc-switch {
+    gap: 0;
+  }
+}
+
+/* ScrollStack: tame the desktop-only padding when driving window scroll */
+.scroll-stack-inner {
+  padding-top: 10vh !important;
+}
+@media (max-width: 900px) {
+  .scroll-stack-inner {
+    padding-left: 1.15rem !important;
+    padding-right: 1.15rem !important;
+    padding-bottom: 34rem !important;
+  }
+}
+
+/* FlowingMenu + LogoLoop: pixel typography */
+.flowing-menu-skin a {
+  font-family: var(--font-display);
+  letter-spacing: 0.01em;
+}
+.flowing-menu-skin .marquee-part span {
+  font-family: var(--font-display);
+}
+.logoloop__item {
+  font-family: var(--font-mono);
+}
+
+/* ============================================================
+   KEYFRAMES
+   ============================================================ */
+@keyframes rise-3d {
+  from {
+    opacity: 0;
+    transform: perspective(900px) rotateX(-72deg) translateY(38px);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(900px) rotateX(0deg) translateY(0);
+  }
+}
+
+@keyframes float-y {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes ticker {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-rise-3d {
+  animation: rise-3d 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.animate-float-y {
+  animation: float-y 6s ease-in-out infinite;
+}
+.animate-blink {
+  animation: blink 1.1s steps(1) infinite;
+}
+.animate-ticker {
+  animation: ticker 26s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise-3d,
+  .animate-float-y,
+  .animate-ticker {
+    animation: none !important;
+  }
+}
+
+/* One visible keyboard ring for everything that does not style its own focus.
+   Element-level specificity on purpose: :where() reads as 0 and loses the
+   outline-color to currentColor. .ow-press-btn:focus-visible (0,2,0) still wins. */
+a:focus-visible,
+button:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--color-sunset-vermillion, #e2522e);
+  outline-offset: 3px;
+}
+
+/* A modal <dialog> paints in the top layer, above TargetCursor's z-9999 node,
+   while <body> is still set to `cursor: none`. Without this there is no visible
+   cursor at all inside an open dialog or over its backdrop. Nothing inside a
+   dialog carries `.cursor-target`, so the bracket cursor has nothing to snap to
+   there anyway. */
+dialog[open],
+dialog[open]::backdrop {
+  cursor: auto;
+}
+
+/* Skip link: off-screen until focused, then parks itself top-left. */
+.skip-link {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 200;
+  padding: 0.75rem 1.25rem;
+  transform: translateY(-120%);
+  background: var(--accent);
+  color: var(--accent-fg);
+  border: 2px solid var(--edge);
+  font-family: var(--font-jetbrains), ui-monospace, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.skip-link:focus {
+  transform: translateY(0);
 }

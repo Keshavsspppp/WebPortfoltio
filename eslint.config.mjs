@@ -12,7 +12,21 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Local build scratch space (downloaded component sources, generators).
+    ".refs/**",
   ]),
+  {
+    // Vendored React Bits sources are kept byte-for-byte upstream so they can be
+    // re-synced; don't lint their style choices.
+    files: ["src/components/reactbits/**/*.tsx"],
+    rules: {
+      "@typescript-eslint/no-explicit-any": "off",
+      "@typescript-eslint/no-unused-vars": "off",
+      "prefer-const": "off",
+      "react-hooks/exhaustive-deps": "off",
+      "@next/next/no-img-element": "off",
+    },
+  },
 ]);
 
 export default eslintConfig;
