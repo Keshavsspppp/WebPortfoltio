@@ -96,6 +96,7 @@ export const projects: Project[] = [
     accent: "#22d3ee",
     image: "/projects/polycache.svg",
     href: "https://github.com/Keshavsspppp/PolyCache",
+    live: "https://polycache.onrender.com/",
   },
   {
     id: "darkstore",
@@ -111,6 +112,8 @@ export const projects: Project[] = [
     accent: "#e2522e",
     image: "/projects/darkstore.svg",
     href: "https://github.com/Keshavsspppp/darkstore-allocation-engine",
+    // deployment-specific preview URL — swap for the production alias once set
+    live: "https://darkstore-allocation-engine-bnsi-4d13jw2eg.vercel.app/",
   },
   {
     id: "prepwise",
@@ -126,6 +129,7 @@ export const projects: Project[] = [
     accent: "#ff5a1f",
     image: "/projects/prepwise.svg",
     href: "https://github.com/Keshavsspppp/PrepWise-AI",
+    live: "https://prepwise-web.onrender.com/#/login",
   },
   {
     id: "trackerr",
