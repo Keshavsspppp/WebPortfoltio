@@ -29,8 +29,12 @@ export default function Work() {
           useWindowScroll
           itemDistance={120}
           itemScale={0.028}
-          itemStackDistance={34}
-          stackPosition="22%"
+          // The dock is fixed over the bottom ~74px. A pinned card sits at
+          // stackPosition + (i * itemStackDistance) + its own height, so once the
+          // cards grew to fit the action row the last one in the stack landed
+          // under the dock. Pin higher and tighten the stack to buy that back.
+          itemStackDistance={26}
+          stackPosition="12%"
           scaleEndPosition="8%"
           baseScale={0.87}
           rotationAmount={-1.6}
@@ -39,7 +43,10 @@ export default function Work() {
           {projects.map(p => (
             <ScrollStackItem
               key={p.id}
-              itemClassName="!rounded-none border-2 border-edge bg-surface !p-0 overflow-hidden !h-auto md:!h-[27rem] !shadow-[6px_6px_0_0_var(--hard)] !w-full max-w-[1160px] mx-auto"
+              // min-h, not h: the card clips overflow, so a fixed height silently
+              // ate the action row once every project had two buttons. Cards still
+              // line up at 27rem and grow only if the content needs it.
+              itemClassName="!rounded-none border-2 border-edge bg-surface !p-0 overflow-hidden !h-auto md:!min-h-[27rem] !shadow-[6px_6px_0_0_var(--hard)] !w-full max-w-[1160px] mx-auto"
             >
               <div className="grid h-full grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]">
                 {/* meta side */}
@@ -76,19 +83,24 @@ export default function Work() {
                       ))}
                     </div>
 
-                    <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t-2 border-edge pt-5">
-                      <div>
-                        <p className="font-display text-2xl font-bold leading-none text-fg">
-                          {p.metric.value}
-                        </p>
-                        <p className="mt-1.5 eyebrow text-muted">{p.metric.label}</p>
-                      </div>
-                      <div className="text-right font-mono text-[0.62rem] uppercase leading-relaxed tracking-[0.14em] text-muted">
-                        <p>{p.role}</p>
-                        <p>{p.year}</p>
+                    <div className="mt-6 border-t-2 border-edge pt-5">
+                      <div className="flex flex-wrap items-end justify-between gap-4">
+                        <div>
+                          <p className="font-display text-2xl font-bold leading-none text-fg">
+                            {p.metric.value}
+                          </p>
+                          <p className="mt-1.5 eyebrow text-muted">{p.metric.label}</p>
+                        </div>
+                        <div className="text-right font-mono text-[0.62rem] uppercase leading-relaxed tracking-[0.14em] text-muted">
+                          <p>{p.role}</p>
+                          <p>{p.year}</p>
+                        </div>
                       </div>
 
-                      <div className="flex items-center gap-3">
+                      {/* Own row on purpose. Sharing a line with the metric and
+                          role only fitted back when most cards had a single
+                          button; two buttons overflowed and wrapped out of view. */}
+                      <div className="mt-5 flex flex-wrap items-center gap-3">
                         {p.live && (
                           <PressLink
                             hudKey="↗"
