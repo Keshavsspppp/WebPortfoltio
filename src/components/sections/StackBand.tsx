@@ -21,7 +21,7 @@ function Chip({ label, i }: { label: string; i: number }) {
  */
 export default function StackBand() {
   const { theme } = useTheme();
-  const fade = theme === 'dark' ? '#0b0b09' : '#f2eee5';
+  const fade = theme === 'dark' ? '#08090c' : '#f2eee5';
 
   const logos = stack.map((label, i) => ({ node: <Chip label={label} i={i} />, title: label }));
   const reversed = [...logos].reverse();

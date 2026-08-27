@@ -226,6 +226,15 @@ const ScrollStack: React.FC<ScrollStackProps> = ({
   }, [updateCardTransforms]);
 
   const setupLenis = useCallback(() => {
+    // Local patch: Lenis hijacks the wheel and animates every jump, which is
+    // exactly what prefers-reduced-motion asks us not to do. Fall back to native
+    // scroll — the cards still stack, they just track the real scroll position.
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (useWindowScroll) window.addEventListener('scroll', handleScroll, { passive: true });
+      else scrollerRef.current?.addEventListener('scroll', handleScroll, { passive: true });
+      return null;
+    }
+
     if (useWindowScroll) {
       const lenis = new Lenis({
         duration: 1.2,
@@ -291,6 +300,7 @@ const ScrollStack: React.FC<ScrollStackProps> = ({
     ) as HTMLElement[];
     cardsRef.current = cards;
     const transformsCache = lastTransformsRef.current;
+    const scrollerEl = scrollerRef.current;
 
     cards.forEach((card, i) => {
       if (i < cards.length - 1) {
@@ -321,6 +331,9 @@ const ScrollStack: React.FC<ScrollStackProps> = ({
 
     return () => {
       window.removeEventListener('resize', onResize);
+      // only one of these was ever attached; removing both is harmless
+      window.removeEventListener('scroll', handleScroll);
+      scrollerEl?.removeEventListener('scroll', handleScroll);
       if (animationFrameRef.current) {
         cancelAnimationFrame(animationFrameRef.current);
       }
@@ -346,7 +359,8 @@ const ScrollStack: React.FC<ScrollStackProps> = ({
     onStackComplete,
     setupLenis,
     updateCardTransforms,
-    measure
+    measure,
+    handleScroll
   ]);
 
   return (

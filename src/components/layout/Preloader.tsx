@@ -11,7 +11,7 @@ const COLUMNS = 5;
  *  Deliberately NOT tied to `window.load`: the page is usable at DOMContentLoaded
  *  (~50ms), while `load` also waits on the hero's WebGL chunk and every font,
  *  which pushed the overlay past 3s on a real connection. */
-const FILL_MS = 340;
+const FILL_MS = 220;
 /** hard ceiling — rAF is paused in background tabs, so the loader still leaves */
 const MAX_MS = 1200;
 

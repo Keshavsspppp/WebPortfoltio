@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 
 import { PressButton, PressLink } from '@/components/ui/PressButton';
@@ -18,12 +18,27 @@ export default function Hero() {
   const dark = theme === 'dark';
   const reduced = useReducedMotion();
 
+  // three + postprocessing is 526 KB — a third of everything the page ships, for
+  // a decorative background. dynamic() keeps it out of the initial bundle but
+  // still fetches it the moment Hero hydrates, so it landed mid-load and fought
+  // the fonts, GSAP and the scroll rig for the main thread. Wait for idle.
+  const [fieldReady, setFieldReady] = useState(false);
+  useEffect(() => {
+    if (reduced) return;
+    if (typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(() => setFieldReady(true), { timeout: 2500 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = window.setTimeout(() => setFieldReady(true), 300);
+    return () => window.clearTimeout(id);
+  }, [reduced]);
+
   return (
     <section id="home" className="relative min-h-[100svh] w-full overflow-hidden">
       {/* React Bits PixelBlast — WebGL pixel field, click it. Skipped entirely
           under reduced motion: it is a continuously animating canvas. */}
       <div className="absolute inset-0 z-0">
-        {!reduced && <PixelBlast
+        {fieldReady && <PixelBlast
           variant="square"
           pixelSize={5}
           color={dark ? '#22d3ee' : '#2e5dd6'}

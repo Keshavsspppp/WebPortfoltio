@@ -8,14 +8,14 @@ export const profile = {
   shortName: "Keshav",
   initials: "KP",
   role: "Full-Stack Developer",
-  subRole: "Competitive Programmer · ML",
+  subRole: "Competitive Programmer",
   location: "Raipur, IN · Remote",
   timezone: "IST",
   status: "Open to internships & full-time",
   email: "keshavssp04@gmail.com",
   headline: ["FULL-STACK", "SYSTEMS", "ALGORITHMS"],
   intro:
-    "I build full-stack systems and care about the layer most people skip — caching, allocation, and the algorithms underneath. Six shipped projects, a competitive-programming habit, and enough ML to know when a model is the wrong answer.",
+    "I build full-stack systems and care about the layer most people skip — caching, allocation, and the algorithms underneath. Six shipped projects, and a competitive-programming habit that is where the instinct for them comes from.",
   about: [
     "Full-stack developer from Raipur, building for the web since 2023. The projects I keep coming back to are infrastructure-shaped: an in-memory cache with pluggable eviction policies, a self-hosted image CDN with a two-layer cache, an order-allocation engine that commits a whole cart or none of it.",
     "The other half of my time goes to competitive programming — 1679 on LeetCode, 1669 peak on CodeChef. DSA is not a side quest; it is where the instinct for the first half comes from.",
@@ -243,7 +243,7 @@ export const skills = [
     items: ["MongoDB + Mongoose", "SQL", "Geospatial (2dsphere)", "Nginx · Cloudflare R2", "Docker · Vercel · Render"],
   },
   {
-    title: "Algorithms & ML",
+    title: "Algorithms & AI",
     glyph: "◆",
     items: ["LRU · LFU · FIFO from scratch", "RAG pipelines", "Gemini · Groq", "ChromaDB + embeddings", "LeetCode 1679 · CodeChef 1669"],
   },

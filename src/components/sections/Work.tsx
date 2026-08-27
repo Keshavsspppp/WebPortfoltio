@@ -37,7 +37,9 @@ export default function Work() {
           stackPosition="12%"
           scaleEndPosition="8%"
           baseScale={0.87}
-          rotationAmount={-1.6}
+          // cards stack square — ScrollStack fans them by i * rotationAmount,
+          // which tilted every card in the deck a little further than the last
+          rotationAmount={0}
           blurAmount={0.7}
         >
           {projects.map(p => (

@@ -5,6 +5,7 @@ import FlowingMenu, { type MenuItemData } from '@/components/reactbits/FlowingMe
 import SectionHeading from '@/components/ui/SectionHeading';
 import TiltCard from '@/components/ui/TiltCard';
 import Reveal from '@/components/ui/Reveal';
+import InView from '@/components/ui/InView';
 import { useTheme } from '@/components/theme/ThemeProvider';
 import { cpProfiles, projects, services, skills } from '@/data/site';
 
@@ -51,18 +52,21 @@ export default function Craft() {
         </div>
       </div>
 
-      {/* React Bits FlowingMenu */}
-      <div className="flowing-menu-skin mt-12 h-[62vh] min-h-[420px] w-full border-y-2 border-edge">
+      {/* React Bits FlowingMenu. Every lane runs a permanent GSAP marquee tween,
+          so mounting it up front had five of them animating against the hero for
+          a section three screens down. The box has a fixed height, so holding
+          the space until it is near costs nothing. */}
+      <InView className="flowing-menu-skin mt-12 h-[62vh] min-h-[420px] w-full border-y-2 border-edge">
         <FlowingMenu
           items={lanes}
           speed={18}
-          bgColor={dark ? '#15140f' : '#fbf8f1'}
-          textColor={dark ? '#fbf8f1' : '#0e0e0c'}
+          bgColor={dark ? '#101319' : '#fbf8f1'}
+          textColor={dark ? '#eef2f7' : '#0e0e0c'}
           marqueeBgColor={dark ? '#22d3ee' : '#2e5dd6'}
-          marqueeTextColor={dark ? '#0e0e0c' : '#fbf8f1'}
-          borderColor={dark ? '#efece2' : '#0e0e0c'}
+          marqueeTextColor={dark ? '#06181d' : '#fbf8f1'}
+          borderColor={dark ? '#525d73' : '#0e0e0c'}
         />
-      </div>
+      </InView>
 
       {/* skill matrix */}
       <div className="mx-auto max-w-[1400px] px-5 py-20 md:px-10 md:py-28">

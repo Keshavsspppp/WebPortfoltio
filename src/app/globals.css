@@ -40,16 +40,27 @@
 :root {
   color-scheme: dark;
 
-  --bg: #0b0b09;
-  --surface: #15140f;
-  --surface-2: #1e1c16;
-  --fg: #fbf8f1;
-  --muted: #98948a;
-  --edge: #efece2;
-  --hard: #4a4842;
-  --grid: rgba(251, 248, 241, 0.055);
+  /* Cool near-black. The neutrals used to sit at hue 42-60deg — a 17%-saturated
+     olive — under a 188deg cyan accent, so the base and the accent were two
+     unrelated families and the cyan read muddy against the warm brown. These
+     land at 213-225deg, 25deg off the accent: one family, still clearly cooler
+     than the paper theme. */
+  --bg: #08090c;
+  --surface: #101319;
+  --surface-2: #191d25;
+  --fg: #eef2f7;
+  --muted: #8b95a5;
+  /* Borders are the structure in this design, not decoration. Bone #efece2 put
+     every 2px rule at 16.7:1 against the background, so nothing receded and the
+     accent had nothing to pop against. 7.5:1 keeps the frame emphatic — these
+     rules are the aesthetic — while staying well under --fg at 17.7:1, so text
+     still outranks the box it sits in. */
+  --edge: #939fb8;
+  --hard: #434d5e;
+  --grid: rgba(238, 242, 247, 0.055);
   --accent: #22d3ee;
-  --accent-fg: #0e0e0c;
+  /* dark teal rather than ink: it belongs to the cyan it sits on */
+  --accent-fg: #06181d;
   --accent-hover: #0fb6d1;
 
   /* consumed by the Uiverse press button */
@@ -115,6 +126,11 @@ html.theme-booting *::after {
   ::-webkit-scrollbar-thumb {
     background: var(--color-graphite);
     border: 2px solid var(--surface);
+  }
+  /* --color-graphite is warm and shared with the paper theme; dark mode needs
+     the cool equivalent or the scrollbar is the one warm object on screen */
+  [data-theme='dark'] ::-webkit-scrollbar-thumb {
+    background: var(--hard);
   }
   ::-webkit-scrollbar-thumb:hover {
     background: var(--accent);

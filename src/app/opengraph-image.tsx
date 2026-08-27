@@ -16,8 +16,8 @@ export default function Image() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "#0e0e0c",
-          color: "#fbf8f1",
+          background: "#08090c",
+          color: "#eef2f7",
           padding: 64,
           fontFamily: "monospace",
         }}
@@ -31,14 +31,14 @@ export default function Image() {
               width: 64,
               height: 64,
               background: "#22d3ee",
-              color: "#0e0e0c",
+              color: "#06181d",
               fontSize: 34,
               fontWeight: 700,
             }}
           >
             {profile.initials}
           </div>
-          <div style={{ fontSize: 24, letterSpacing: 6, color: "#98948a" }}>
+          <div style={{ fontSize: 24, letterSpacing: 6, color: "#8b95a5" }}>
             {profile.location.toUpperCase()}
           </div>
         </div>
@@ -50,11 +50,11 @@ export default function Image() {
           </div>
         </div>
 
-        <div style={{ display: "flex", gap: 48, borderTop: "4px solid #efece2", paddingTop: 28 }}>
+        <div style={{ display: "flex", gap: 48, borderTop: "4px solid #525d73", paddingTop: 28 }}>
           {stats.map((s) => (
             <div key={s.label} style={{ display: "flex", flexDirection: "column" }}>
               <div style={{ fontSize: 52, fontWeight: 700 }}>{s.value}</div>
-              <div style={{ fontSize: 20, letterSpacing: 3, color: "#98948a", marginTop: 6 }}>
+              <div style={{ fontSize: 20, letterSpacing: 3, color: "#8b95a5", marginTop: 6 }}>
                 {s.label.toUpperCase()}
               </div>
             </div>

@@ -72,6 +72,14 @@ export const IconArrowUp = (p: React.SVGProps<SVGSVGElement>) => (
   </svg>
 );
 
+export const IconCert = (p: React.SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}>
+    <rect x="4" y="3" width="16" height="13" />
+    <path d="M8 7h8M8 11h5" />
+    <path d="m9 16-1 5 4-2 4 2-1-5" />
+  </svg>
+);
+
 export const IconTerminal = (p: React.SVGProps<SVGSVGElement>) => (
   <svg {...base} {...p}>
     <rect x="3" y="4" width="18" height="16" />

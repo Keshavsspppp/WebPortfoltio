@@ -37,9 +37,21 @@ const grotesk = Space_Grotesk({
   display: "swap",
 });
 
+/**
+ * OG and Twitter image URLs have to be absolute. Without a metadataBase they
+ * resolved against http://localhost:3000, so every link shared to LinkedIn,
+ * WhatsApp or Slack came through with no preview card.
+ * Set NEXT_PUBLIC_SITE_URL once there is a custom domain; on Vercel the
+ * production alias is picked up automatically.
+ */
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : "http://localhost:3000");
+
 export const metadata: Metadata = {
-  // On Vercel the OG image resolves against VERCEL_PROJECT_PRODUCTION_URL. Set
-  // metadataBase here once there is a custom domain, or on any other host.
+  metadataBase: new URL(siteUrl),
   title: `${profile.name} — ${profile.role}`,
   description: profile.intro,
   openGraph: {
@@ -51,7 +63,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#0b0b09" },
+    { media: "(prefers-color-scheme: dark)", color: "#08090c" },
     { media: "(prefers-color-scheme: light)", color: "#f2eee5" },
   ],
 };

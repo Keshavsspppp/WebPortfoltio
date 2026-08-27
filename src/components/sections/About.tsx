@@ -58,7 +58,7 @@ export default function About() {
                   {[
                     ['Base', profile.location],
                     ['Zone', profile.timezone],
-                    ['Focus', 'Full-stack · Systems · ML'],
+                    ['Focus', 'Full-stack · Systems · Algorithms'],
                     ['Reply', 'Under 24 hours'],
                   ].map(([k, v]) => (
                     <div key={k} className="flex items-start justify-between gap-4 border-b border-edge/40 pb-2">

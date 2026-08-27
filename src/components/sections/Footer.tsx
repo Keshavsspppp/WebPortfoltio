@@ -4,7 +4,7 @@ import React from 'react';
 import { profile, navItems } from '@/data/site';
 import { scrollToId, scrollToTop } from '@/lib/scroll';
 
-const MARQUEE = 'FULL-STACK · SYSTEMS · ALGORITHMS · ML · ';
+const MARQUEE = 'FULL-STACK · SYSTEMS · ALGORITHMS · ';
 
 export default function Footer() {
   return (

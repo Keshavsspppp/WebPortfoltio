@@ -184,13 +184,35 @@ const useAnimationLoop = (
       rafRef.current = requestAnimationFrame(animate);
     };
 
-    rafRef.current = requestAnimationFrame(animate);
-
-    return () => {
+    // Local patch: upstream runs this rAF for the life of the page. Two lanes
+    // ship on this site, so two loops were driving a marquee that is offscreen
+    // for most of the scroll. Park the loop when the track leaves the viewport.
+    let visible = true;
+    const stop = () => {
       if (rafRef.current !== null) {
         cancelAnimationFrame(rafRef.current);
         rafRef.current = null;
       }
+    };
+    const io = new IntersectionObserver(entries => {
+      const next = entries[entries.length - 1].isIntersecting;
+      if (next === visible) return;
+      visible = next;
+      if (visible) {
+        // seed from the next frame, or the pause shows up as one long jump
+        lastTimestampRef.current = null;
+        rafRef.current = requestAnimationFrame(animate);
+      } else {
+        stop();
+      }
+    });
+    io.observe(track);
+
+    rafRef.current = requestAnimationFrame(animate);
+
+    return () => {
+      io.disconnect();
+      stop();
       lastTimestampRef.current = null;
     };
   }, [targetVelocity, seqWidth, seqHeight, isHovered, hoverSpeed, isVertical]);

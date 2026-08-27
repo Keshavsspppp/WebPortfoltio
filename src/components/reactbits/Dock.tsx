@@ -16,6 +16,8 @@ export type DockItemData = {
   label: React.ReactNode;
   onClick: () => void;
   className?: string;
+  /** added locally: marks the section currently on screen */
+  active?: boolean;
 };
 
 export type DockProps = {
@@ -39,6 +41,7 @@ type DockItemProps = {
   baseItemSize: number;
   magnification: number;
   label?: React.ReactNode;
+  active?: boolean;
 };
 
 function DockItem({
@@ -50,7 +53,8 @@ function DockItem({
   distance,
   magnification,
   baseItemSize,
-  label
+  label,
+  active
 }: DockItemProps) {
   const ref = useRef<HTMLDivElement>(null);
   const isHovered = useMotionValue(0);
@@ -89,7 +93,10 @@ function DockItem({
       className={`relative inline-flex items-center justify-center rounded-full bg-[#120F17] border-neutral-700 border-2 shadow-md ${className}`}
       tabIndex={0}
       role="button"
-      aria-haspopup="true"
+      // Local patch: upstream declares aria-haspopup on every item, but these
+      // scroll the page — nothing pops up, and a screen reader announced a menu
+      // that never arrived. aria-current marks the section you are looking at.
+      aria-current={active ? 'true' : undefined}
       aria-label={typeof label === 'string' ? label : undefined}
     >
       {Children.map(children, child =>
@@ -128,6 +135,8 @@ function DockLabel({ children, className = '', isHovered }: DockLabelProps) {
           transition={{ duration: 0.2 }}
           className={`${className} absolute -top-6 left-1/2 w-fit whitespace-pre rounded-md border border-neutral-700 bg-[#120F17] px-2 py-0.5 text-xs text-white`}
           role="tooltip"
+          // the item already carries this same text as its aria-label
+          aria-hidden="true"
           style={{ x: '-50%' }}
         >
           {children}
@@ -191,6 +200,7 @@ export default function Dock({
             magnification={magnification}
             baseItemSize={baseItemSize}
             label={item.label}
+            active={item.active}
           >
             <DockIcon>{item.icon}</DockIcon>
             <DockLabel>{item.label}</DockLabel>
